@@ -106,6 +106,24 @@ button{
 }
 
 @keyframes pop{to{transform:translateY(-70px) scale(1.6);opacity:0;}}
+
+/* 🎵 زر الموسيقى */
+#musicBtn{
+  position:fixed;
+  bottom:20px;
+  left:20px;
+  z-index:5;
+  padding:12px 25px;
+  border:none;
+  border-radius:30px;
+  background:#ff3d7f;
+  color:#fff;
+  font-size:0.95em;
+  cursor:pointer;
+  box-shadow:0 0 20px rgba(255,61,127,0.5);
+  transition:0.3s;
+}
+#musicBtn:hover{transform:scale(1.05);}
 </style>
 </head>
 
@@ -114,20 +132,15 @@ button{
 <!-- 🟣 عداد الأيام والساعات -->
 <div id="daysCounter">أيامنا مع بعض: 0d 0h 0m 0s</div>
 
-
-
 <div id="romanticText">ي ريتك جيتيلي من بدري🥺💍🧸💕💕</div>
-<!-- 🎶 زر تشغيل الأغنية -->
-<button id="musicBtn" style="position:fixed;bottom:20px;left:20px;z-index:5;">
-🎵 شغّل / وقف الأغنية
-</button>
 
-<!-- 🎵 فيديو مخفي -->
-<iframe id="songPlayer"
-  src="https://files.catbox.moe/7xu251.mp3"
-  width="0" height="0"
-  allow="autoplay; encrypted-media"
-  frameborder="0"></iframe>
+<!-- 🎵 زر تشغيل/إيقاف الموسيقى -->
+<button id="musicBtn">🎵 تشغيل الموسيقى</button>
+
+<!-- 🎵 مشغل الصوت -->
+<audio id="songPlayer" preload="auto">
+  <source src="https://files.catbox.moe/7xu251.mp3" type="audio/mpeg">
+</audio>
 
 <div class="card">
   <div class="text" id="text"></div>
@@ -138,34 +151,50 @@ button{
 /* ✨ اسمها هنا */
 const herName = "L̶O̶V̶E̶ Y̶O̶U̶ B̶A̶S̶M̶A̶L̶A̶ 💖";
 
-/* تشغيل / إيقاف الموسيقى */
-let musicPlaying = false;
-const iframe = document.getElementById("songPlayer");
+/* ====== 🎵 التحكم بالموسيقى ====== */
+const audio = document.getElementById("songPlayer");
 const musicBtn = document.getElementById("musicBtn");
+let musicPlaying = false;
 
-musicBtn.onclick = () => {
-  if (!musicPlaying) {
-    iframe.src += "&autoplay=1";
+function playMusic() {
+  audio.play().then(() => {
     musicPlaying = true;
-    musicBtn.innerText = "⏸️ وقف الأغنية";
+    musicBtn.innerText = "⏸️ إيقاف الموسيقى";
+  }).catch(() => {
+    audio.play().catch(() => {});
+  });
+}
+
+function pauseMusic() {
+  audio.pause();
+  musicPlaying = false;
+  musicBtn.innerText = "🎵 تشغيل الموسيقى";
+}
+
+document.addEventListener("click", function firstClick() {
+  playMusic();
+  document.removeEventListener("click", firstClick);
+}, { once: true });
+
+musicBtn.onclick = function(e) {
+  e.stopPropagation();
+  if (musicPlaying) {
+    pauseMusic();
   } else {
-    iframe.src = iframe.src.replace("&autoplay=1","");
-    musicPlaying = false;
-    musicBtn.innerText = "🎵 شغّل الأغنية";
+    playMusic();
   }
 };
 
-/* حركة الخلفية */
+/* ====== حركة الخلفية ====== */
 document.addEventListener("mousemove",e=>{
   const x=(e.clientX/window.innerWidth-0.5)*10;
   const y=(e.clientY/window.innerHeight-0.5)*10;
   document.body.style.backgroundPosition=`${50+x}% ${50+y}%`;
 });
 
-/* كتابة الرسالة */
+/* ====== كتابة الرسالة ====== */
 const messages=[
-
-  "أول عــــيد حــــب لــــي معــــك أول سنة حلوة تجمعنا ببعض ي رب ڪل عيد يمر علي وأنتي معيا 😍🥺🫶.",
+  "أول عــــيد حــــب لــــي مــــعــــك أول سنة حلوة تجمعنا ببعض ي رب ڪل عيد يمر علي وأنتي معيا 😍🥺🫶.",
   "ڪل عيد حـب وانـتي ملـڪي 🙊♥️ .",
   "ڪل عيد حـب وانـتي سعادتي 🙊♥️  .",
   "ڪل عيد حـب وانـتي فرحتي 🙊♥️ .",
@@ -184,13 +213,13 @@ const messages=[
   "انــــتــــي ســــبــــب فــــرحــــتي .",
   "انــــتي ال بــــتــــهــــونــــي عــــلــــيــــا مــــهــــما ڪــــنت مدايــــق او مــــخــــنوق  .",
   "مــــقــــدرش اســــتغــــني عــــنڪ ابدا فــــي يــــوم مــــن الايــــام 🧸❤️.",
-  "ومقــــدرش استــــغنا عنك أبدا ف يــــوم م الأيــــام💗💗😭 .",
+  "ومقــــدرش استــــغنا عنــــك أبدا ف يــــوم م الأيــــام💗💗😭 .",
   "ملــــيش غيــــرك حبيــــب في الدنيــــا دي ڪلها ربنا يديمڪ ليا ي حبيبتيــــي🥺💛♡..!.",
   "و داخــــل رمــــضــــان وانــــتي مــــعــــايــــا وانتــــي ال نــــفــــســــي اڪــــمــــل بــــاقــــي عمــــري مــــعــــاڪي💗😭.",
   "مــــفــــيش غيــــرك مــــالــــي عيــــني مــــش عــــايز غيــــرك يكون معــــايــــا كــــفايـا وجــــودڪ اللي بيفرحني.",
   "نفــــسي منتــــفرقش أبــــدا مهــــما حصــــل مهمــــا عــــديــــنا بظــــروف ومشــــاكل نفــــسي نــــفضل ســــوا ومع بعض،.",
   "ربــــنا يخــــاليكي ليــــا يبنوتــــي وميــــحرمنيــــش منــــك أبــــدا يــــعــــمري.",
- "وبحبك ي يبسو ي ست البنات🙈❤️💋🙈❤️💋🙈❤️💋🙈❤️💋🙈❤️💋💋"
+  "وبحبك ي يبسو ي ست البنات🙈❤️💋🙈❤️💋🙈❤️💋🙈❤️💋🙈❤️💋💋"
 ];
 let index=0,char=0;
 const box=document.getElementById("text");
@@ -211,18 +240,28 @@ function type(){
 }
 nextText();
 
-/* 🌧️ مطر بحبك */
+/* ====== 🌧️ مطر كلمات الحب ====== */
+const rainWords = [
+  "بحبك 💖💋🎀",
+  "زوزوᤑبيسو💗💍",
+  "عووومللليييي🧸🎀🌷",
+  "روووححييي🌚",
+  "قلبي معاكي 💕",
+  "حبيبتي 🥺❤️"
+];
+
 setInterval(()=>{
   const rain=document.createElement("div");
   rain.className="rain";
-  rain.innerHTML="بحبك 💖💋🎀";
+  const randomWord = rainWords[Math.floor(Math.random() * rainWords.length)];
+  rain.innerHTML = randomWord;
   rain.style.left=Math.random()*100+"vw";
   rain.style.animationDuration=(4+Math.random()*3)+"s";
   document.body.appendChild(rain);
   setTimeout(()=>rain.remove(),7000);
 },600);
 
-/* 📱 لمس يطلع اسمها */
+/* ====== 📱 لمس يطلع اسمها ====== */
 document.addEventListener("touchstart",e=>{
   for(let t of e.touches){
     const name=document.createElement("div");
@@ -235,10 +274,10 @@ document.addEventListener("touchstart",e=>{
   }
 });
 
-/* ⏳ عداد الأيام + الساعات + الدقائق + الثواني + ألوان النيون + نص رومانسي */
+/* ====== ⏳ عداد الأيام ====== */
 const daysCounter = document.getElementById("daysCounter");
 const romanticText = document.getElementById("romanticText");
-const startDate = new Date("2025-08-31"); // تاريخ بداية علاقتكم
+const startDate = new Date("2025-08-31");
 
 function updateCounter(){
   const now = new Date();
@@ -254,13 +293,11 @@ function updateCounter(){
 
   daysCounter.innerText = `أيامنا مع بعض: ${days}d ${hours}h ${minutes}m ${seconds}s`;
 
-  // ألوان النيون
   const r = Math.floor(Math.random()*256);
   const g = Math.floor(Math.random()*256);
   const b = Math.floor(Math.random()*256);
   daysCounter.style.color = `rgb(${r},${g},${b})`;
 
-  // نص رومانسي حسب الأيام
   const romanticMessages = [
     "أول يوم حبنا ❤️",
     "مع كل يوم بحبك أكثر 💖",
@@ -278,5 +315,3 @@ updateCounter();
 
 </body>
 </html>
-
-
